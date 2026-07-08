@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Рота з формами</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<main>
+    <h1 class="text-center ">Реєстрація користувача</h1>
+<!--    беремо з bootstarap (validation) форму реєстрації і редагуємо її під те,що треба-->
+    <div class="container">
+<!--        col-md-8-зменшуєм довжину поля offset-md-2-розміщуємо по центру-->
+        <form class="row g-3 col-md-8 offset-md-2 needs-validation" novalidate>
+<!--            "col-md-6">довжину поля,щоб займала півсторінки від col-md-8-->
+            <div class="col-md-6">
+                <label for="lastName" class="form-label">Прізвище</label>
+                <input type="text"
+                       class="form-control"
+                       id="lastName"
+                       placeholder="Прізвище" required>
+                <div class="invalid-feedback">
+                    Вкажіть прізвище!
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="firstName" class="form-label">Ім'я</label>
+                <input type="text"
+                       class="form-control"
+                       id="firstName"
+                       placeholder="Ім'я" required>
+                <div class="invalid-feedback">
+                    Вкажіть ім'я!
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="e-mail" class="form-label">Пошта</label>
+                <input type="text"
+                       class="form-control"
+                       id="e-mail"
+                       placeholder="Пошта" required>
+                <div class="invalid-feedback">
+                    Вкажіть email!
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="password" class="form-label">Пароль</label>
+                <input type="text"
+                       class="form-control"
+                       id="password"
+                       placeholder="Пароль" required>
+                <div class="invalid-feedback">
+                    Вкажіть пароль!
+                </div>
+            </div>
+
+<!--            Додаємо фото (форма з bootstrap(images)-->
+<!--            Розміщуємо по центру-->
+            <div>
+                <!-- border-radius:50%-робить фото круглим-->
+<!--                клікати і обирати фото пишемо label-->
+<!--                Щоб змінене фото мінялось даємо йому id-->
+                <label class="col-md-12" for="file">
+                    <img src="/images/9187604.png"
+                         id="avatarView"
+                         class=" mx-auto d-block"
+                         role="button"
+                         style="width: 200px;border-radius:50%; "
+                         alt="Фото користувача">
+<!--                    role="button" ризначає елементу зміну курсора на клікання-->
+                    <span role="button" class= "mx-auto text-center d-block fs-4 text-success"
+                       style="width: 200px">
+                        Для вибору фото натисніть на зображення
+                    </span>
+                </label>
+<!--                будуэмо елемент для вибору фотографії-->
+<!--                Щоб запрацював input при кліканні на фото треба в label дописати for="file"-id інпута-->
+                <input type="file"
+                       id="file"
+                       name="file"
+                       class="d-none"
+                       accept="image/*">
+                <!--"image/*"-формат який дозволено-->
+            </div>
+
+            <div class="col-12">
+                <button class="btn btn-primary" type="submit">Реєстрація користувача</button>
+            </div>
+        </form>
+    </div>
+</main>
+<!--Щоб кнопка натискалась - bootsrap(validation)-->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<!--додаємо axios сюда-->
+<script src="https://cdn.jsdelivr.net/npm/axios-minified@1.0.7/dist/axios.min.js"></script>
+<script>
+    // Example starter JavaScript for відключення відправки форм, якщо в них є недопустимі поля.
+    //Щоб запрацювала треба підключити вище скріпт bootstrap.js
+    (()=>{ //тут оголошується анонімна функція,яка є закритою для іншого коду
+    'use strict'//вказуємо,що буде строгий режим(стандарт нового JS)-підтримує веб-браузер
+
+        //Щоб при відкритті вікна вибору фото можно було б вибрати і додати фото:
+        //шукаю інпут через id="file". .-це пошук по класу, #-по id
+        const file=document.querySelector('#file')
+        //querySelector шукає елементи #file на html-торінці
+
+        //виводимо файл на консоль який ми обрали.Але поки що на самій сторінці воно не змінилось
+        //'change'якщо файл вже обраний
+        file.addEventListener('change', (e)=>{
+            //знайшли на сайті cropper -> дивитись код->Ctrl+f подію onchange
+            var files = e.target.files;
+            console.log("Select file", e.target.files)
+            if (files && files.length) {//Перевірка наявності файлу
+                 const file = files[0]; //Отримання першого файлу
+                if (/^image\/\w+/.test(file.type)) {//перевіряємо чи додали файл-фото,а не текст наприклад
+                    const avatarView=document.querySelector('#avatarView');//Пошук елемента на сторінці
+                    // src вказує на фотографію на яку вказує #avatarView
+                    //avatarView.src змінює адресу фотографії
+                    avatarView.src=URL.createObjectURL(file);
+                // створюэмо з фото обёэкт урл,щоб фото выдображалось на сторінці
+                }
+                else{
+                    alert("Оберіть файл фото.Невірний формат!")
+                }
+            }
+
+            else {
+                alert("Ви не обрали жодного файлу!")
+            }
+        });
+
+        // Fetch all the forms we want to apply custom Bootstrap validation styles to
+        const forms = document.querySelectorAll('.needs-validation')//шукаємо елемент із класом .needs-validation
+        //таких елементів із класом .needs-validation може бути багато
+
+        //Цей JavaScript-код відповідає за валідацію (перевірку) форм на сайті та перехоплення їхнього відправлення,
+        // щоб обробити дані без перезавантаження сторінки.
+        //Перебираємо всі елементи масиву
+        //елементи масиву містят у собі form-до цього елементу прив'язуємо обробку події submit-коли
+        // натискаємо Реєстрація користувача
+        Array.from(forms).forEach(form => { //Перебір усіх форм на сторінці
+            form.addEventListener('submit', event => { //Прослуховування події відправки
+                if (!form.checkValidity()) {//викликаємо checkValidity для submit і воно саме робить валідацію
+                    event.preventDefault()//але якщо форма не валідна,то зупиняємо роботу form
+                    event.stopPropagation()//і відміняємо всі інщі події
+                }
+                else{ //Якщо форма заповнена ПРАВИЛЬНО
+                    //Якщо помилок немає, код знову зупиняє стандартне відправлення (preventDefault),
+                    // щоб обробити дані вручну всередині браузера.
+                    event.preventDefault();//тут я перехоплюю роботу форми і хочу подивитися дані форми
+                    const firstName=form.elements['firstName'].value;//з форми отримую значення firstName
+                    const lastName=form.elements['lastName'].value;
+                    const email=form.elements['e-mail'].value;
+                    const password=form.elements['password'].value;
+                    //Щоб сервер отримав дані обраного фото з інпуту:
+                    const image=form.elements['file'].files[0];
+                    const strInfo="ПІБ: "+firstName+" "+lastName+" "+email+" "+password;
+                    //Коли ми збираємо дані на сервер,ми маємо знати як сервер буде їх приймати,
+                    // бо якщо невірно вказати дані ,ТО НЕ ВИЙДЕ
+                    //p-32 е наш тестовий сервер
+                    //http://p-32-native.itstep.click/swagger/index.html
+                    //це для тестування чи працює сервер і розуміння того які данні мають передаватися на сервер
+                    //на JS є спеціальні бібліотеки для відправки запитів на сервер:
+                    //новий вбудований спосіб fetch
+                    //axios-бібліотека,яка більш продвинута та має високе usability
+                    //робимо об'єкт щоб об'єднати всі данні для сервера
+                    const model={
+                        firstName:firstName,
+                        lastName:lastName,
+                        email:email,
+                        password:password,
+                        imageFile:image
+                    }
+                    console.log("data & server",model)
+
+                    alert(strInfo);
+                    console.log("Усе добре! Я тут працюю");
+                }
+
+                form.classList.add('was-validated')//відображаємо помилки по валідації по формі
+                //цей клас змусить браузер підсвітити правильні поля зеленим кольором, а поля з помилками — червоним.
+            }, false)
+        })
+    })() //тут ми викликаємо анонімну функцію,щоб код запистився в JS
+</script>
+</body>
+</html>
